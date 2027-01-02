@@ -5,8 +5,14 @@
   ],
   "description": [
     "Renovate covers the Ansible layers only. Terraform and GitHub Actions stay with Dependabot (.github/dependabot.yml), which already works and matches the repo's SHA-plus-semver-comment pinning convention. Two bots is mild noise; migrating two working ecosystems is a separate project.",
-    "enabledManagers is an allowlist, so a manager added upstream cannot start opening PRs against terraform/ or .github/workflows/ on its own."
+    "enabledManagers is an allowlist, so a manager added upstream cannot start opening PRs against terraform/ or .github/workflows/ on its own.",
+    "Renovate merges every update, majors included, once all checks are green. It merges itself (platformAutomerge off), because GitHub would wait for the required checks only. A release must be 7 days old, so a compromised one can be caught upstream; registries without release dates, such as ghcr.io, skip the wait. Security fixes known to osv.dev skip it too. The measured components and ansible-core are the exception: a person merges them."
   ],
+  "automerge": true,
+  "platformAutomerge": false,
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "osvVulnerabilityAlerts": true,
   "enabledManagers": [
     "ansible-galaxy",
     "pip_requirements",
@@ -59,7 +65,8 @@
       "matchDatasources": [
         "github-releases"
       ],
-      "dependencyDashboardApproval": true
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
       "description": "boto3 and botocore move together or the SDK is half-pinned; group them so a mismatched pair cannot be merged one PR at a time.",
@@ -80,7 +87,8 @@
       "matchPackageNames": [
         "ansible-core"
       ],
-      "dependencyDashboardApproval": true
+      "dependencyDashboardApproval": true,
+      "automerge": false
     }
   ]
 }
